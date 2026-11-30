@@ -167,6 +167,17 @@ def _infer_session_size(session: ort.InferenceSession, fallback: int) -> int:
     return fallback
 
 
+def _infer_session_in_channels(session: ort.InferenceSession, fallback: int = 3) -> int:
+    """Auto-detect 3-channel (RGB) vs 4-channel (RGB + Stage1 wound prior) ONNX input."""
+    try:
+        shape = session.get_inputs()[0].shape
+        if len(shape) >= 4 and isinstance(shape[1], int) and shape[1] > 0:
+            return int(shape[1])
+    except Exception:
+        pass
+    return fallback
+
+
 # 2. Load Stage 1 + Stage 2 ONNX sessions
 def load_model() -> TwoStageModel:
     s1_path = _ensure_model_file(STAGE1_MODEL_PATH, STAGE1_MODEL_URL)
@@ -249,6 +260,7 @@ def predict_with_telemetry(
 
     s1_size = _infer_session_size(model.stage1, STAGE1_SIZE)
     s2_size = _infer_session_size(model.stage2, STAGE2_SIZE)
+    s2_in_channels = _infer_session_in_channels(model.stage2, 3)
 
     # Stage 1: Binary wound localization with sequential H-Flip TTA (low-RAM b=1)
     t_s1_start = time.perf_counter()
@@ -274,6 +286,7 @@ def predict_with_telemetry(
 
     s1_pos_grid = p1_valid >= s1_th
     stage1_max_prob = round(float(p1_valid.max()), 4)
+    p1_orig: np.ndarray | None = None
 
     if use_multi_roi:
         cleaned_grid, rois = extract_filtered_multi_rois(
@@ -286,16 +299,16 @@ def predict_with_telemetry(
             split_area_ratio_threshold=split_ratio,
             max_rois=cap_rois,
         )
-        if use_prob_up:
-            # Keep smooth bilinear probabilities on surviving components while zeroing filtered noise
-            cleaned_prob_grid = np.where(cleaned_grid, p1_valid, 0.0).astype(np.float32)
+        cleaned_prob_grid = np.where(cleaned_grid, p1_valid, 0.0).astype(np.float32)
+        if use_prob_up or s2_in_channels == 4:
             p1_orig = np.asarray(
                 Image.fromarray(cleaned_prob_grid, mode="F").resize(
                     orig.size, Image.Resampling.BILINEAR
-                )
+                ),
+                dtype=np.float32,
             )
+        if use_prob_up and p1_orig is not None:
             s1_bin = p1_orig >= s1_th
-            # Guard against tiny edge loss when thresholding smoothed components
             if rois and not np.any(s1_bin):
                 s1_bin = (
                     np.asarray(
@@ -318,15 +331,17 @@ def predict_with_telemetry(
             round(float(p1_valid[cleaned_grid].mean()), 4) if np.any(cleaned_grid) else None
         )
     else:
-        if use_prob_up:
+        if use_prob_up or s2_in_channels == 4:
             if use_lb and lb_meta is not None:
                 p1_orig = unletterbox_array(p1_full, lb_meta, is_label=False)
             else:
                 p1_orig = np.asarray(
                     Image.fromarray(p1_valid.astype(np.float32), mode="F").resize(
                         orig.size, Image.Resampling.BILINEAR
-                    )
+                    ),
+                    dtype=np.float32,
                 )
+        if use_prob_up and p1_orig is not None:
             s1_bin = p1_orig >= s1_th
         else:
             s1_bin = (
@@ -374,7 +389,23 @@ def predict_with_telemetry(
 
     for box in rois:
         sq_img, _, meta = crop_and_pad_square(orig, box, mask=None, pad_mode=pad_mode)
-        x2 = preprocess_image(sq_img, s2_size)
+        x2_rgb = preprocess_image(sq_img, s2_size)
+        if s2_in_channels == 4:
+            # Build 4th wound-prior channel from Stage 1 continuous probability map, encoded to [-1, +1]
+            prior_src = p1_orig if p1_orig is not None else s1_bin.astype(np.float32)
+            p_crop = prior_src[meta.y1 : meta.y2, meta.x1 : meta.x2]
+            sq_prior = np.zeros((meta.side, meta.side), dtype=np.float32)
+            sq_prior[meta.pad_t : meta.pad_t + meta.ch, meta.pad_l : meta.pad_l + meta.cw] = p_crop
+            prior_resized = np.asarray(
+                Image.fromarray(sq_prior, mode="F").resize(
+                    (s2_size, s2_size), Image.Resampling.BILINEAR
+                ),
+                dtype=np.float32,
+            )
+            prior_enc = ((np.clip(prior_resized, 0.0, 1.0) - 0.5) * 2.0)[None, None, :, :]
+            x2 = np.ascontiguousarray(np.concatenate([x2_rgb, prior_enc], axis=1), dtype=np.float32)
+        else:
+            x2 = x2_rgb
         l2 = model.stage2.run(None, {s2_in_name: x2})[0]
 
         tissue_logits = l2[0, 1:tissue_end]

@@ -1,7 +1,8 @@
 """Post-hoc Temperature Scaling calibration (T1, T2) on 5-fold OOF logits.
 
 Optimizes scalar temperatures via L-BFGS to minimize NLL on out-of-fold validation logits,
-preserving exact class argmax/Dice while improving ECE and monitoring alert thresholds.
+preserving exact class argmax/Dice while improving ECE, Stage 1 post-T1 threshold parity,
+and calibrated Stage 2 low-confidence monitoring thresholds.
 """
 
 from __future__ import annotations
@@ -70,8 +71,20 @@ def fit_binary_temperature(
     temp_val = float(torch.exp(log_temp).clamp(0.05, 20.0).item())
 
     scaled_lg = lg / temp_val
-    after = compute_binary_calibration(_sigmoid_np(scaled_lg), gt)
+    scaled_probs = _sigmoid_np(scaled_lg)
+    after = compute_binary_calibration(scaled_probs, gt)
     preds_after = scaled_lg >= 0.0
+
+    # Sweep optimal binary threshold AFTER applying T1 so inference threshold matches T1 scale
+    best_cal_th, best_cal_dice = 0.5, -1.0
+    for th in [0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60]:
+        pred = (scaled_probs >= th).astype(np.float64)
+        tp = float((pred * gt).sum())
+        fp = float((pred * (1.0 - gt)).sum())
+        fn = float(((1.0 - pred) * gt).sum())
+        wd = (2.0 * tp) / max(2.0 * tp + fp + fn, 1.0)
+        if wd > best_cal_dice:
+            best_cal_th, best_cal_dice = th, wd
 
     ece_before = before["ece"]
     ece_red = ((ece_before - after["ece"]) / ece_before * 100.0) if ece_before > 1e-9 else 0.0
@@ -81,6 +94,8 @@ def fit_binary_temperature(
         "after": after,
         "ece_reduction_pct": round(float(ece_red), 2),
         "sign_preserved": bool(np.array_equal(preds_before, preds_after)),
+        "calibrated_best_threshold": round(float(best_cal_th), 2),
+        "calibrated_oof_wound_dice": round(float(best_cal_dice), 5),
     }
 
 
@@ -146,16 +161,38 @@ def fit_multiclass_temperature(
 def recommend_low_confidence_threshold(
     records: list[dict],
     *,
-    score_key: str,
-    failure_cutoff: float,
+    score_key: str = "clinical_3_present_dice",
+    failure_cutoff: float = 0.50,
     conf_key: str = "confidence",
+    temperature: float | None = None,
 ) -> dict:
-    """Sweep alert thresholds to maximize F1 for catching real failure cases."""
-    clean = [
-        (float(r[conf_key]), float(r[score_key]))
-        for r in records
-        if r.get(conf_key) is not None and r.get(score_key) is not None
-    ]
+    """Sweep alert thresholds to maximize F1 for catching real failure cases.
+
+    Prefers `clinical_3_present_dice` (only averaging present clinical classes per image)
+    so images without Necrotic are not falsely flagged as failures.
+    """
+    # Fallback cleanly if older OOF files only have clinical_3_dice
+    effective_score_key = score_key
+    if records and score_key not in records[0] and "clinical_3_dice" in records[0]:
+        effective_score_key = "clinical_3_dice"
+
+    clean = []
+    for r in records:
+        if r.get(effective_score_key) is None:
+            continue
+        c_val = r.get(conf_key)
+        if c_val is None:
+            continue
+        c_f = float(c_val)
+        # Approximate calibrated per-image confidence shift when raw confidence was recorded at T=1
+        if temperature is not None and temperature != 1.0 and r.get("calibrated") is not True:
+            # Convert max_prob p in (0.25, 1) approximately via logit dampening toward uniform 0.25
+            p_cl = min(max(c_f, 0.251), 0.9999)
+            odds = (p_cl - 0.25) / (1.0 - p_cl)
+            scaled_odds = odds ** (1.0 / max(float(temperature), 0.1))
+            c_f = (0.25 + scaled_odds) / (1.0 + scaled_odds)
+        clean.append((c_f, float(r[effective_score_key])))
+
     if not clean:
         return {"recommended_threshold": None, "best_f1": 0.0, "n_images": 0, "n_failures": 0}
 
@@ -168,6 +205,7 @@ def recommend_low_confidence_threshold(
             "best_f1": 0.0,
             "n_images": len(clean),
             "n_failures": 0,
+            "failure_definition": f"{effective_score_key} < {failure_cutoff}",
         }
 
     best = {"recommended_threshold": 0.60, "best_f1": -1.0, "precision": 0.0, "recall": 0.0}
@@ -189,7 +227,7 @@ def recommend_low_confidence_threshold(
 
     best["n_images"] = len(clean)
     best["n_failures"] = n_fail
-    best["failure_definition"] = f"{score_key} < {failure_cutoff}"
+    best["failure_definition"] = f"{effective_score_key} < {failure_cutoff}"
     return best
 
 
@@ -197,7 +235,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Fit Stage 1 & Stage 2 Temperature Scaling on OOF logits.")
     parser.add_argument("--stage1-oof", type=Path, default=None, help="Path to oof_stage1_combined.npz")
     parser.add_argument("--stage2-oof", type=Path, default=None, help="Path to oof_stage2_combined.npz")
-    parser.add_argument("--out", type=Path, default=PROJECT_DIR / "reports" / "v6_1_calibration.json")
+    parser.add_argument("--out", type=Path, default=PROJECT_DIR / "reports" / "v6_5_calibration.json")
     args = parser.parse_args()
 
     if args.stage1_oof is None and args.stage2_oof is None:
@@ -212,7 +250,8 @@ def main() -> None:
         print(
             f"Stage 1 Calibration | T1={res1['temperature']:.4f} | "
             f"ECE: {res1['before']['ece']:.5f} -> {res1['after']['ece']:.5f} ({res1['ece_reduction_pct']:+.1f}%) | "
-            f"NLL: {res1['before']['nll']:.5f} -> {res1['after']['nll']:.5f}"
+            f"NLL: {res1['before']['nll']:.5f} -> {res1['after']['nll']:.5f} | "
+            f"cal_th={res1['calibrated_best_threshold']} (OOF W={res1['calibrated_oof_wound_dice']*100:.2f}%)"
         )
 
     if args.stage2_oof is not None:
@@ -222,8 +261,9 @@ def main() -> None:
             raw_records = json.loads(str(data["per_image_json"].item()))
             res2["low_confidence_threshold_guide"] = recommend_low_confidence_threshold(
                 raw_records,
-                score_key="clinical_3_dice",
+                score_key="clinical_3_present_dice",
                 failure_cutoff=0.50,
+                temperature=res2["temperature"],
             )
         report["stage2"] = res2
         print(
