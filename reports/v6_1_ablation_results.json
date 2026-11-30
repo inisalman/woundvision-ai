@@ -1,0 +1,485 @@
+{
+  "ablation_a1": [
+    {
+      "label": "A0-Legacy Single-ROI (V6 exact)",
+      "kwargs": {
+        "multi_roi": false,
+        "stage1_prob_upsample": false,
+        "stage1_letterbox": false,
+        "roi_pad_mode": "black"
+      },
+      "pixel_accuracy": 92.19,
+      "wound_dice": 85.94,
+      "clinical_3_dice": 64.04,
+      "clinical_4_dice": 58.8,
+      "macro_5_dice": 47.04,
+      "dice_per_class_pct": {
+        "epithelial": 43.09,
+        "slough": 48.18,
+        "granulation": 78.02,
+        "necrotic": 65.91,
+        "other": 0.0
+      },
+      "per_patient": {
+        "num_patients": 5,
+        "wound_dice_mean": 0.76277,
+        "wound_dice_std": 0.17902,
+        "clinical_3_present_mean": 0.38492,
+        "clinical_3_present_std": 0.14753,
+        "clinical_4_present_mean": 0.38261,
+        "clinical_4_present_std": 0.13873,
+        "per_patient": {
+          "Patient_20": {
+            "wound_dice": 0.93109,
+            "clinical_3_present_dice": 0.6564,
+            "clinical_4_present_dice": 0.62878
+          },
+          "Patient_28": {
+            "wound_dice": 0.41678,
+            "clinical_3_present_dice": 0.20999,
+            "clinical_4_present_dice": 0.20596
+          },
+          "Patient_39": {
+            "wound_dice": 0.83411,
+            "clinical_3_present_dice": 0.34609,
+            "clinical_4_present_dice": 0.32071
+          },
+          "Patient_5": {
+            "wound_dice": 0.84295,
+            "clinical_3_present_dice": 0.3301,
+            "clinical_4_present_dice": 0.36208
+          },
+          "Patient_6": {
+            "wound_dice": 0.78891,
+            "clinical_3_present_dice": 0.38201,
+            "clinical_4_present_dice": 0.39551
+          }
+        }
+      },
+      "normal_skin_fpr_pct": 0.0,
+      "latency_ms": {
+        "avg": 471.4,
+        "p50": 443.3,
+        "p95": 581.1
+      },
+      "avg_roi_count": 1.0,
+      "multi_roi_images": 0,
+      "p5_p6_details": [
+        {
+          "image": "P5T_1.jpg",
+          "rois": 1,
+          "ms": 577.28,
+          "wound_dice": 88.01,
+          "c3": 29.04
+        },
+        {
+          "image": "P5T_2.jpg",
+          "rois": 1,
+          "ms": 448.52,
+          "wound_dice": 86.0,
+          "c3": 29.53
+        },
+        {
+          "image": "P5T_3.jpg",
+          "rois": 1,
+          "ms": 584.16,
+          "wound_dice": 89.06,
+          "c3": 17.02
+        },
+        {
+          "image": "P5T_4.jpg",
+          "rois": 1,
+          "ms": 539.13,
+          "wound_dice": 78.84,
+          "c3": 30.61
+        },
+        {
+          "image": "P5T_5.jpg",
+          "rois": 1,
+          "ms": 477.44,
+          "wound_dice": 80.82,
+          "c3": 29.07
+        },
+        {
+          "image": "P5T_6.jpg",
+          "rois": 1,
+          "ms": 528.25,
+          "wound_dice": 80.5,
+          "c3": 24.65
+        },
+        {
+          "image": "P6T_1.jpg",
+          "rois": 1,
+          "ms": 427.71,
+          "wound_dice": 77.74,
+          "c3": 54.02
+        },
+        {
+          "image": "P6T_2.jpg",
+          "rois": 1,
+          "ms": 456.72,
+          "wound_dice": 81.15,
+          "c3": 32.5
+        },
+        {
+          "image": "P6T_3.jpg",
+          "rois": 1,
+          "ms": 447.2,
+          "wound_dice": 88.45,
+          "c3": 36.47
+        },
+        {
+          "image": "P6T_4.jpg",
+          "rois": 1,
+          "ms": 431.27,
+          "wound_dice": 88.33,
+          "c3": 27.27
+        },
+        {
+          "image": "P6T_5.jpg",
+          "rois": 1,
+          "ms": 425.53,
+          "wound_dice": 62.95,
+          "c3": 2.41
+        },
+        {
+          "image": "P6T_6.jpg",
+          "rois": 1,
+          "ms": 471.14,
+          "wound_dice": 31.08,
+          "c3": 0.0
+        },
+        {
+          "image": "P6T_7.jpg",
+          "rois": 1,
+          "ms": 471.69,
+          "wound_dice": 85.31,
+          "c3": 3.02
+        }
+      ]
+    },
+    {
+      "label": "A1a-NoiseFilter Only (single ROI)",
+      "kwargs": {
+        "multi_roi": true,
+        "max_rois": 3,
+        "min_component_ratio": 0.025,
+        "roi_split_area_ratio": 999.0,
+        "stage1_prob_upsample": false,
+        "stage1_letterbox": false,
+        "roi_pad_mode": "black"
+      },
+      "pixel_accuracy": 92.18,
+      "wound_dice": 85.89,
+      "clinical_3_dice": 63.96,
+      "clinical_4_dice": 58.66,
+      "macro_5_dice": 46.92,
+      "dice_per_class_pct": {
+        "epithelial": 42.76,
+        "slough": 47.83,
+        "granulation": 78.01,
+        "necrotic": 66.02,
+        "other": 0.0
+      },
+      "per_patient": {
+        "num_patients": 5,
+        "wound_dice_mean": 0.76184,
+        "wound_dice_std": 0.17881,
+        "clinical_3_present_mean": 0.38511,
+        "clinical_3_present_std": 0.14718,
+        "clinical_4_present_mean": 0.38202,
+        "clinical_4_present_std": 0.13805,
+        "per_patient": {
+          "Patient_20": {
+            "wound_dice": 0.93065,
+            "clinical_3_present_dice": 0.65523,
+            "clinical_4_present_dice": 0.62606
+          },
+          "Patient_28": {
+            "wound_dice": 0.41678,
+            "clinical_3_present_dice": 0.21073,
+            "clinical_4_present_dice": 0.20631
+          },
+          "Patient_39": {
+            "wound_dice": 0.83411,
+            "clinical_3_present_dice": 0.34156,
+            "clinical_4_present_dice": 0.31712
+          },
+          "Patient_5": {
+            "wound_dice": 0.84281,
+            "clinical_3_present_dice": 0.3301,
+            "clinical_4_present_dice": 0.36231
+          },
+          "Patient_6": {
+            "wound_dice": 0.78487,
+            "clinical_3_present_dice": 0.38792,
+            "clinical_4_present_dice": 0.39832
+          }
+        }
+      },
+      "normal_skin_fpr_pct": 0.0,
+      "latency_ms": {
+        "avg": 449.4,
+        "p50": 437.7,
+        "p95": 503.4
+      },
+      "avg_roi_count": 1.0,
+      "multi_roi_images": 0,
+      "p5_p6_details": [
+        {
+          "image": "P5T_1.jpg",
+          "rois": 1,
+          "ms": 440.78,
+          "wound_dice": 87.7,
+          "c3": 29.04
+        },
+        {
+          "image": "P5T_2.jpg",
+          "rois": 1,
+          "ms": 438.92,
+          "wound_dice": 86.0,
+          "c3": 29.53
+        },
+        {
+          "image": "P5T_3.jpg",
+          "rois": 1,
+          "ms": 437.77,
+          "wound_dice": 89.06,
+          "c3": 17.02
+        },
+        {
+          "image": "P5T_4.jpg",
+          "rois": 1,
+          "ms": 430.83,
+          "wound_dice": 79.23,
+          "c3": 30.61
+        },
+        {
+          "image": "P5T_5.jpg",
+          "rois": 1,
+          "ms": 439.12,
+          "wound_dice": 80.82,
+          "c3": 29.07
+        },
+        {
+          "image": "P5T_6.jpg",
+          "rois": 1,
+          "ms": 436.66,
+          "wound_dice": 80.5,
+          "c3": 24.65
+        },
+        {
+          "image": "P6T_1.jpg",
+          "rois": 1,
+          "ms": 434.66,
+          "wound_dice": 77.74,
+          "c3": 54.02
+        },
+        {
+          "image": "P6T_2.jpg",
+          "rois": 1,
+          "ms": 436.28,
+          "wound_dice": 79.81,
+          "c3": 33.02
+        },
+        {
+          "image": "P6T_3.jpg",
+          "rois": 1,
+          "ms": 436.46,
+          "wound_dice": 88.45,
+          "c3": 36.56
+        },
+        {
+          "image": "P6T_4.jpg",
+          "rois": 1,
+          "ms": 453.95,
+          "wound_dice": 88.33,
+          "c3": 27.36
+        },
+        {
+          "image": "P6T_5.jpg",
+          "rois": 1,
+          "ms": 440.52,
+          "wound_dice": 62.95,
+          "c3": 2.41
+        },
+        {
+          "image": "P6T_6.jpg",
+          "rois": 1,
+          "ms": 452.23,
+          "wound_dice": 31.08,
+          "c3": 0.0
+        },
+        {
+          "image": "P6T_7.jpg",
+          "rois": 1,
+          "ms": 469.46,
+          "wound_dice": 85.31,
+          "c3": 3.02
+        }
+      ]
+    },
+    {
+      "label": "A1b-Smart Multi-ROI (split>=1.8x)",
+      "kwargs": {
+        "multi_roi": true,
+        "max_rois": 3,
+        "min_component_ratio": 0.025,
+        "roi_merge_iou": 0.1,
+        "roi_split_area_ratio": 1.8,
+        "stage1_prob_upsample": false,
+        "stage1_letterbox": false,
+        "roi_pad_mode": "black"
+      },
+      "pixel_accuracy": 92.19,
+      "wound_dice": 85.89,
+      "clinical_3_dice": 64.12,
+      "clinical_4_dice": 58.88,
+      "macro_5_dice": 47.1,
+      "dice_per_class_pct": {
+        "epithelial": 43.17,
+        "slough": 47.25,
+        "granulation": 77.85,
+        "necrotic": 67.25,
+        "other": 0.0
+      },
+      "per_patient": {
+        "num_patients": 5,
+        "wound_dice_mean": 0.76184,
+        "wound_dice_std": 0.17881,
+        "clinical_3_present_mean": 0.39071,
+        "clinical_3_present_std": 0.13877,
+        "clinical_4_present_mean": 0.38923,
+        "clinical_4_present_std": 0.1299,
+        "per_patient": {
+          "Patient_20": {
+            "wound_dice": 0.93065,
+            "clinical_3_present_dice": 0.65523,
+            "clinical_4_present_dice": 0.62606
+          },
+          "Patient_28": {
+            "wound_dice": 0.41678,
+            "clinical_3_present_dice": 0.25324,
+            "clinical_4_present_dice": 0.24205
+          },
+          "Patient_39": {
+            "wound_dice": 0.83411,
+            "clinical_3_present_dice": 0.34156,
+            "clinical_4_present_dice": 0.31712
+          },
+          "Patient_5": {
+            "wound_dice": 0.84281,
+            "clinical_3_present_dice": 0.32043,
+            "clinical_4_present_dice": 0.35523
+          },
+          "Patient_6": {
+            "wound_dice": 0.78487,
+            "clinical_3_present_dice": 0.38307,
+            "clinical_4_present_dice": 0.40571
+          }
+        }
+      },
+      "normal_skin_fpr_pct": 0.0,
+      "latency_ms": {
+        "avg": 500.3,
+        "p50": 447.8,
+        "p95": 721.7
+      },
+      "avg_roi_count": 1.23,
+      "multi_roi_images": 6,
+      "p5_p6_details": [
+        {
+          "image": "P5T_1.jpg",
+          "rois": 1,
+          "ms": 460.57,
+          "wound_dice": 87.7,
+          "c3": 29.04
+        },
+        {
+          "image": "P5T_2.jpg",
+          "rois": 1,
+          "ms": 443.68,
+          "wound_dice": 86.0,
+          "c3": 29.53
+        },
+        {
+          "image": "P5T_3.jpg",
+          "rois": 1,
+          "ms": 454.77,
+          "wound_dice": 89.06,
+          "c3": 17.02
+        },
+        {
+          "image": "P5T_4.jpg",
+          "rois": 1,
+          "ms": 459.23,
+          "wound_dice": 79.23,
+          "c3": 30.61
+        },
+        {
+          "image": "P5T_5.jpg",
+          "rois": 1,
+          "ms": 449.06,
+          "wound_dice": 80.82,
+          "c3": 29.07
+        },
+        {
+          "image": "P5T_6.jpg",
+          "rois": 2,
+          "ms": 642.92,
+          "wound_dice": 80.5,
+          "c3": 21.18
+        },
+        {
+          "image": "P6T_1.jpg",
+          "rois": 1,
+          "ms": 446.42,
+          "wound_dice": 77.74,
+          "c3": 54.02
+        },
+        {
+          "image": "P6T_2.jpg",
+          "rois": 1,
+          "ms": 446.93,
+          "wound_dice": 79.81,
+          "c3": 33.02
+        },
+        {
+          "image": "P6T_3.jpg",
+          "rois": 1,
+          "ms": 453.69,
+          "wound_dice": 88.45,
+          "c3": 36.56
+        },
+        {
+          "image": "P6T_4.jpg",
+          "rois": 2,
+          "ms": 641.69,
+          "wound_dice": 88.33,
+          "c3": 23.88
+        },
+        {
+          "image": "P6T_5.jpg",
+          "rois": 1,
+          "ms": 443.63,
+          "wound_dice": 62.95,
+          "c3": 2.41
+        },
+        {
+          "image": "P6T_6.jpg",
+          "rois": 1,
+          "ms": 445.85,
+          "wound_dice": 31.08,
+          "c3": 0.0
+        },
+        {
+          "image": "P6T_7.jpg",
+          "rois": 3,
+          "ms": 829.76,
+          "wound_dice": 85.31,
+          "c3": 1.21
+        }
+      ]
+    }
+  ]
+}

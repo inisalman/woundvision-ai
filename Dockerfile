@@ -22,7 +22,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy application code and models directory
-COPY --chown=user:user inference.py monitoring.py app.py ./
+COPY --chown=user:user inference.py monitoring.py roi_utils.py app.py ./
 COPY --chown=user:user models/ ./models/
 RUN mkdir -p /app/telemetry && chown user:user /app/telemetry
 

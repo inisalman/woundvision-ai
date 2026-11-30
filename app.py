@@ -281,6 +281,7 @@ def predict_wound(
             granulation_pct=tissues["granulation"]["percentage"],
             necrotic_pct=tissues["necrotic"]["percentage"],
             other_pct=tissues["other"]["percentage"],
+            roi_count=pred.roi_count,
         )
     )
 

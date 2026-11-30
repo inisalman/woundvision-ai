@@ -169,6 +169,7 @@ class PredictionTelemetryEvent:
     granulation_pct: float | None = None
     necrotic_pct: float | None = None
     other_pct: float | None = None
+    roi_count: int | None = None
     rss_mb: float | None = None
     timestamp: str | None = None
     ts_epoch: float | None = None
